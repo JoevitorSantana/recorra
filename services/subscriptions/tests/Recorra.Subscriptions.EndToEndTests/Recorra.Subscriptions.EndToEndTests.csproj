@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Recorra.Subscriptions.Api\Recorra.Subscriptions.Api.csproj" />
+  </ItemGroup>
+</Project>

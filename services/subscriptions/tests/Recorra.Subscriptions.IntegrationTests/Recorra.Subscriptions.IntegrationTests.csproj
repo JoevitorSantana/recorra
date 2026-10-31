@@ -1,0 +1,6 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Recorra.Subscriptions.Application\Recorra.Subscriptions.Application.csproj" />
+    <ProjectReference Include="..\..\src\Recorra.Subscriptions.Infra.Data\Recorra.Subscriptions.Infra.Data.csproj" />
+  </ItemGroup>
+</Project>

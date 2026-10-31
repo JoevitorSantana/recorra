@@ -1,0 +1,6 @@
+@Recorra.Subscriptions.Api_HostAddress = http://localhost:5030
+
+GET {{Recorra.Subscriptions.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
