@@ -36,6 +36,8 @@ public class LayerDependencyTests
             .HaveDependencyOnAny(
                 "Microsoft.EntityFrameworkCore",
                 "Microsoft.AspNetCore",
+                "Microsoft.Extensions",
+                "FluentValidation",
                 "Confluent.Kafka",
                 "Npgsql")
             .GetResult();
@@ -54,6 +56,21 @@ public class LayerDependencyTests
             .GetResult();
 
         result.IsSuccessful.ShouldBeTrue(FormatFailures(result));
+    }
+
+    [Fact(DisplayName = nameof(Handlers_ShouldBeSealedAndFollowNamingConvention))]
+    [Trait("Architecture", "Conventions")]
+    public void Handlers_ShouldBeSealedAndFollowNamingConvention()
+    {
+        var handlers = typeof(Application.AssemblyReference).Assembly
+            .GetTypes()
+            .Where(type => type.GetInterfaces().Any(i =>
+                i.IsGenericType
+                && i.GetGenericTypeDefinition() == typeof(BuildingBlocks.Application.Messaging.IRequestHandler<,>)))
+            .ToList();
+
+        handlers.ShouldNotBeEmpty();
+        handlers.ShouldAllBe(type => type.IsSealed && type.Name.EndsWith("Handler", StringComparison.Ordinal));
     }
 
     private static string FormatFailures(TestResult result) =>
