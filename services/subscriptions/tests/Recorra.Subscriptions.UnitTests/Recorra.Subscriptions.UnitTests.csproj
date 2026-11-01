@@ -4,7 +4,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NetArchTest.Rules" />
+  	<PackageReference Include="NetArchTest.Rules" />
+  	<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  	<PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
 
   <ItemGroup>

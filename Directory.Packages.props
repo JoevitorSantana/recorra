@@ -16,6 +16,14 @@
   <ItemGroup Label="API">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0" />
   </ItemGroup>
+  <ItemGroup Label="Application">
+  	<PackageVersion Include="FluentValidation" Version="11.11.0" />
+  	<PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+  	<PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
+  	<PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
+  	<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+  	<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="9.0.0" />
+  </ItemGroup>
   <!-- Os demais pacotes (EF Core, Npgsql, Confluent.Kafka, OpenTelemetry...)
        serão adicionados aqui à medida que os capítulos precisarem deles. -->
 </Project>
