@@ -57,6 +57,12 @@ public sealed class Subscription : AggregateRoot<SubscriptionId>
         CreatedAt = createdAt;
     }
 
+#pragma warning disable CS8618 // Usado apenas pelo EF Core, que preenche as propriedades a partir do banco.
+    private Subscription()
+    {
+    }
+#pragma warning restore CS8618
+
     public TenantId TenantId { get; }
 
     /// <summary>Referência por Id: agregados nunca guardam outros agregados.</summary>

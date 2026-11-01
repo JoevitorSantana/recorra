@@ -36,6 +36,12 @@ public sealed class Plan : AggregateRoot<PlanId>
         CreatedAt = createdAt;
     }
 
+#pragma warning disable CS8618 // Usado apenas pelo EF Core, que preenche as propriedades a partir do banco.
+    private Plan()
+    {
+    }
+#pragma warning restore CS8618
+
     public TenantId TenantId { get; }
 
     public string Name { get; private set; }

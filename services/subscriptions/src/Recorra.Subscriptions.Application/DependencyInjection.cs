@@ -27,6 +27,7 @@ public static class DependencyInjection
             .AddPipelineBehavior(typeof(LoggingBehavior<,>))
             .AddPipelineBehavior(typeof(DomainExceptionBehavior<,>))
             .AddPipelineBehavior(typeof(ValidationBehavior<,>))
+            .AddPipelineBehavior(typeof(PersistenceConflictBehavior<,>))
             .AddPipelineBehavior(typeof(UnitOfWorkBehavior<,>));
 
         services.AddValidatorsFromAssembly(assembly, ServiceLifetime.Scoped);

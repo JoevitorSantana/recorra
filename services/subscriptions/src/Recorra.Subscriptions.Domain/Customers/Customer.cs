@@ -31,6 +31,11 @@ public sealed class Customer : AggregateRoot<CustomerId>
         Email = email;
         CreatedAt = createdAt;
     }
+#pragma warning disable CS8618 // Usado apenas pelo EF Core, que preenche as propriedades a partir do banco.
+    private Customer()
+    {
+    }
+#pragma warning restore CS8618
 
     public TenantId TenantId { get; }
 

@@ -22,6 +22,11 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>> where TId : struct
         Id = id;
     }
 
+    /// <summary>Usado apenas por ORMs: o Id é preenchido a partir do banco.</summary>
+    protected Entity()
+    {
+    }
+
     public TId Id { get; }
 
     public bool Equals(Entity<TId>? other)

@@ -111,3 +111,9 @@ internal sealed class SecondBehavior<TRequest, TResponse>(CallLog log) : IPipeli
         return response;
     }
 }
+
+internal sealed class ConflictingUnitOfWork : IUnitOfWork
+{
+    public Task CommitAsync(CancellationToken cancellationToken) =>
+        throw new ConcurrencyConflictException("Alterado por outra operação.");
+}

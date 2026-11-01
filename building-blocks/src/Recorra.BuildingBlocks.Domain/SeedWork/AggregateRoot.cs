@@ -29,6 +29,10 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
     protected AggregateRoot(TId id)
         : base(id)
     {
+    }    
+    /// <summary>Usado apenas por ORMs.</summary>
+    protected AggregateRoot()
+    {
     }
 
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();

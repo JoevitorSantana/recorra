@@ -190,4 +190,25 @@ public class MediatorTests
             ValidateOnBuild = true,
         });
     }
+
+    [Fact(DisplayName = nameof(PersistenceConflict_OnCommit_ShouldBecomeConflictError))]
+    [Trait("BuildingBlocks", "Mediator")]
+    public async Task PersistenceConflict_OnCommit_ShouldBecomeConflictError()
+    {
+        using var provider = BuildProvider(services =>
+        {
+            // O último registro vence: substitui o FakeUnitOfWork.
+            services.AddSingleton<IUnitOfWork, ConflictingUnitOfWork>();
+            services
+                .AddPipelineBehavior(typeof(PersistenceConflictBehavior<,>))
+                .AddPipelineBehavior(typeof(UnitOfWorkBehavior<,>));
+        });
+        using var scope = provider.CreateScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+
+        var result = await sender.Send(new DeleteThingCommand());
+
+        result.Error!.Type.ShouldBe(ErrorType.Conflict);
+        result.Error.Code.ShouldBe("concurrency_conflict");
+    }
 }
