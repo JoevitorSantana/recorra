@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
+using System.Diagnostics.CodeAnalysis;
 using Recorra.BuildingBlocks.Domain.Exceptions;
 using Recorra.BuildingBlocks.Domain.Validation;
 
@@ -17,9 +18,17 @@ public sealed record Email
 
     public string Value { get; }
 
-    public static Email Parse(string? raw)
+    public static Email Parse(string? raw) =>
+        TryParse(raw, out var email) ? email : throw new DomainException("E-mail inválido.");
+
+    public static bool TryParse(string? raw, [NotNullWhen(true)] out Email? email)
     {
-        var value = Guard.NotNullOrWhiteSpace(raw, "E-mail").ToLowerInvariant();
+        email = null;
+
+        if (string.IsNullOrWhiteSpace(raw))
+            return false;
+
+        var value = raw.Trim().ToLowerInvariant();
 
         // MailAddress aceita formatos como "Nome <email>"; exigimos que o endereço
         // extraído seja exatamente o texto informado.
@@ -28,10 +37,11 @@ public sealed record Email
             || address.Address != value
             || !address.Host.Contains('.'))
         {
-            throw new DomainException("E-mail inválido.");
+            return false;
         }
 
-        return new Email(value);
+        email = new Email(value);
+        return true;
     }
 
     public override string ToString() => Value;

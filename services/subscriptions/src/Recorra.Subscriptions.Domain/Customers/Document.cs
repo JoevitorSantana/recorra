@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Diagnostics.CodeAnalysis;
 using Recorra.BuildingBlocks.Domain.Exceptions;
 using Recorra.BuildingBlocks.Domain.Validation;
 
@@ -30,16 +31,28 @@ public sealed record Document
         ? $"{Value[..3]}.{Value[3..6]}.{Value[6..9]}-{Value[9..]}"
         : $"{Value[..2]}.{Value[2..5]}.{Value[5..8]}/{Value[8..12]}-{Value[12..]}";
 
-    public static Document Parse(string? raw)
-    {
-        var normalized = Normalize(Guard.NotNullOrWhiteSpace(raw, "Documento"));
+    public static Document Parse(string? raw) =>
+            TryParse(raw, out var document)
+                ? document
+                : throw new DomainException("Documento inválido: informe um CPF ou CNPJ válido.");
 
-        return normalized.Length switch
+    public static bool TryParse(string? raw, [NotNullWhen(true)] out Document? document)
+    {
+        document = null;
+
+        if (string.IsNullOrWhiteSpace(raw))
+            return false;
+
+        var normalized = Normalize(raw);
+
+        document = normalized.Length switch
         {
             11 when IsValidCpf(normalized) => new Document(normalized, DocumentType.Cpf),
             14 when IsValidCnpj(normalized) => new Document(normalized, DocumentType.Cnpj),
-            _ => throw new DomainException("Documento inválido: informe um CPF ou CNPJ válido."),
+            _ => null,
         };
+
+        return document is not null;
     }
 
     public override string ToString() => Formatted;

@@ -42,4 +42,17 @@ public class EmailTests
 
         Should.Throw<DomainException>(() => Email.Parse(email));
     }
+
+    [Theory(DisplayName = nameof(TryParse_ShouldReportValidity))]
+    [Trait("Domain", "Email")]
+    [InlineData("joe@exemplo.com", true)]
+    [InlineData("joe@localhost", false)]
+    [InlineData(null, false)]
+    public void TryParse_ShouldReportValidity(string? input, bool expected)
+    {
+        var valid = Email.TryParse(input, out var email);
+
+        valid.ShouldBe(expected);
+        (email is not null).ShouldBe(expected);
+    }
 }

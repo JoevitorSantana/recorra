@@ -74,4 +74,19 @@ public class DocumentTests
     {
         Document.Parse("529.982.247-25").ShouldBe(Document.Parse("52998224725"));
     }
+
+    [Theory(DisplayName = nameof(TryParse_ShouldReportValidity))]
+    [Trait("Domain", "Document")]
+    [InlineData("529.982.247-25", true)]
+    [InlineData("12.ABC.345/01DE-35", true)]
+    [InlineData("529.982.247-24", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void TryParse_ShouldReportValidity(string? input, bool expected)
+    {
+        var valid = Document.TryParse(input, out var document);
+
+        valid.ShouldBe(expected);
+        (document is not null).ShouldBe(expected);
+    }
 }
