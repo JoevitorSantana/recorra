@@ -11,4 +11,8 @@
 		<ProjectReference Include="..\Recorra.Subscriptions.Infra.Messaging\Recorra.Subscriptions.Infra.Messaging.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="Recorra.Subscriptions.EndToEndTests" />
+	</ItemGroup>
+
 </Project>
