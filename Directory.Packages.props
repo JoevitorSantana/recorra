@@ -27,6 +27,9 @@
   <!-- Os demais pacotes (EF Core, Npgsql, Confluent.Kafka, OpenTelemetry...)
        serão adicionados aqui à medida que os capítulos precisarem deles. -->
   <ItemGroup Label="Infraestrutura de dados">
+  	<!-- Fixa o EF Core em TODOS os projetos (inclusive em quem o recebe de forma transitiva). -->
+  	<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.4" />
+  	<PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.4" />
   	<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
   	<PackageVersion Include="EFCore.NamingConventions" Version="9.0.0" />
   	<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.4" />

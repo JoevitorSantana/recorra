@@ -57,12 +57,17 @@ Depois, acrescente o grupo da infraestrutura:
 
 ```xml
   <ItemGroup Label="Infraestrutura de dados">
+    <!-- Fixa o EF Core em TODOS os projetos (inclusive em quem o recebe de forma transitiva). -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="9.0.4" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.4" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
     <PackageVersion Include="EFCore.NamingConventions" Version="9.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.4" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.1.0" />
   </ItemGroup>
 ```
+
+> ⚠️ **Por que fixar `Microsoft.EntityFrameworkCore` se nenhum projeto o referencia diretamente?** O provedor Npgsql 9.0.4 exige o EF Core **a partir da 9.0.1**; o `Design` 9.0.4 traz o EF Core **9.0.4**. Como o `Design` tem `PrivateAssets=all`, a dependência dele **não chega** aos projetos que referenciam a Infra. Resultado: a Infra compila contra o EF 9.0.4, mas o projeto de testes de integração resolve o mínimo do Npgsql (9.0.1) e falha com **CS1705** (*usa uma versão mais recente do que o assembly referenciado*), precedido de avisos **MSB3277**. Com as duas linhas acima e o *transitive pinning*, todo o repositório usa a mesma versão.
 
 ### 3.1.2 `Recorra.Subscriptions.Infra.Data.csproj`
 
