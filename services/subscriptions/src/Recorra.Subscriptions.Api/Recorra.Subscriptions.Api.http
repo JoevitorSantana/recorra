@@ -1,6 +1,73 @@
-@Recorra.Subscriptions.Api_HostAddress = http://localhost:5030
+@baseUrl = http://localhost:5030
+@tenant = 0192f8a0-0000-7000-8000-000000000001
 
-GET {{Recorra.Subscriptions.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Criar plano
+# @name createPlan
+POST {{baseUrl}}/v1/plans
+Content-Type: application/json
+X-Tenant-Id: {{tenant}}
 
-###
+{
+  "name": "Plano Ouro",
+  "price": 149.90,
+  "currency": "BRL",
+  "cycle": "Monthly",
+  "trialDays": 7
+}
+
+### Registrar cliente (com Idempotency-Key: rode duas vezes e compare)
+# @name createCustomer
+POST {{baseUrl}}/v1/customers
+Content-Type: application/json
+X-Tenant-Id: {{tenant}}
+Idempotency-Key: 6b0f3d4e-cliente-joe-001
+
+{
+  "name": "Joe Silva",
+  "document": "529.982.247-25",
+  "email": "joe@exemplo.com"
+}
+
+### Criar assinatura
+# @name createSubscription
+POST {{baseUrl}}/v1/subscriptions
+Content-Type: application/json
+X-Tenant-Id: {{tenant}}
+
+{
+  "customerId": "{{createCustomer.response.body.$.id}}",
+  "planId": "{{createPlan.response.body.$.id}}"
+}
+
+### Consultar assinatura
+GET {{baseUrl}}/v1/subscriptions/{{createSubscription.response.body.$.id}}
+X-Tenant-Id: {{tenant}}
+
+### Listar inadimplentes
+GET {{baseUrl}}/v1/subscriptions?status=PastDue&page=1&pageSize=20
+X-Tenant-Id: {{tenant}}
+
+### Cancelar
+POST {{baseUrl}}/v1/subscriptions/{{createSubscription.response.body.$.id}}/cancel
+Content-Type: application/json
+X-Tenant-Id: {{tenant}}
+
+{
+  "reason": "Cliente pediu"
+}
+
+### Erro de validação (400 com todos os campos)
+POST {{baseUrl}}/v1/plans
+Content-Type: application/json
+X-Tenant-Id: {{tenant}}
+
+{
+  "name": "",
+  "price": 0,
+  "currency": "real",
+  "cycle": "Monthly",
+  "trialDays": 999
+}
+
+### Sem tenant (401)
+GET {{baseUrl}}/v1/plans/{{createPlan.response.body.$.id}}

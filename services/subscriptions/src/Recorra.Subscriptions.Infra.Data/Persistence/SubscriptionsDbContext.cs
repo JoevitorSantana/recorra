@@ -3,6 +3,7 @@ using Recorra.BuildingBlocks.Domain.SharedKernel;
 using Recorra.Subscriptions.Domain.Customers;
 using Recorra.Subscriptions.Domain.Plans;
 using Recorra.Subscriptions.Domain.Subscriptions;
+using Recorra.Subscriptions.Infra.Data.Idempotency;
 using Recorra.Subscriptions.Infra.Data.Persistence.Converters;
 
 namespace Recorra.Subscriptions.Infra.Data.Persistence;
@@ -17,6 +18,9 @@ public sealed class SubscriptionsDbContext(DbContextOptions<SubscriptionsDbConte
     public DbSet<Customer> Customers => Set<Customer>();
 
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
+
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

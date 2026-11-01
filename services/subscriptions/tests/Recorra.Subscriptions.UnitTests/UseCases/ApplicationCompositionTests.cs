@@ -7,6 +7,7 @@ using Recorra.BuildingBlocks.Application.Messaging;
 using Recorra.BuildingBlocks.Application.Results;
 using Recorra.BuildingBlocks.Domain.SharedKernel;
 using Recorra.Subscriptions.Application;
+using Recorra.Subscriptions.Application.Customers;
 using Recorra.Subscriptions.Application.Plans;
 using Recorra.Subscriptions.Application.Plans.CreatePlan;
 using Recorra.Subscriptions.Application.Subscriptions;
@@ -36,6 +37,7 @@ public sealed class ApplicationCompositionTests : IDisposable
         services.AddSingleton(Substitute.For<ISubscriptionRepository>());
         services.AddSingleton(Substitute.For<IPlanQueries>());
         services.AddSingleton(Substitute.For<ISubscriptionQueries>());
+        services.AddSingleton(Substitute.For<ICustomerQueries>());
         services.AddSingleton(_unitOfWork);
         services.AddSingleton<TimeProvider>(ApplicationTestClock.Create());
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));

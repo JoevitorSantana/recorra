@@ -1,20 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-  </PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+	</ItemGroup>
 
-  <ItemGroup>
-	<PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Recorra.Subscriptions.Application\Recorra.Subscriptions.Application.csproj" />
-    <ProjectReference Include="..\Recorra.Subscriptions.Infra.Data\Recorra.Subscriptions.Infra.Data.csproj" />
-    <ProjectReference Include="..\Recorra.Subscriptions.Infra.Messaging\Recorra.Subscriptions.Infra.Messaging.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Recorra.Subscriptions.Application\Recorra.Subscriptions.Application.csproj" />
+		<ProjectReference Include="..\Recorra.Subscriptions.Infra.Data\Recorra.Subscriptions.Infra.Data.csproj" />
+		<ProjectReference Include="..\Recorra.Subscriptions.Infra.Messaging\Recorra.Subscriptions.Infra.Messaging.csproj" />
+	</ItemGroup>
 
 </Project>
