@@ -16,6 +16,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Recorra.Subscriptions.Application\Recorra.Subscriptions.Application.csproj" />
+		<ProjectReference Include="..\..\..\..\building-blocks\src\Recorra.BuildingBlocks.Infrastructure\Recorra.BuildingBlocks.Infrastructure.csproj" />
 	</ItemGroup>
 
 </Project>

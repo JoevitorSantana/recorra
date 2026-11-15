@@ -8,7 +8,9 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Recorra.BuildingBlocks.Application.Behaviors;
+using Recorra.BuildingBlocks.Application.IntegrationEvents;
 using Recorra.BuildingBlocks.Application.Messaging;
+using Recorra.Subscriptions.Application.IntegrationEvents;
 
 namespace Recorra.Subscriptions.Application;
 public static class DependencyInjection
@@ -31,6 +33,9 @@ public static class DependencyInjection
             .AddPipelineBehavior(typeof(UnitOfWorkBehavior<,>));
 
         services.AddValidatorsFromAssembly(assembly, ServiceLifetime.Scoped);
+
+        services.AddSingleton<IIntegrationEventMapper, SubscriptionsIntegrationEventMapper>();
+        services.AddIntegrationEventHandlers(assembly);
 
         // Mensagens padrão do FluentValidation em português.
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("pt-BR");

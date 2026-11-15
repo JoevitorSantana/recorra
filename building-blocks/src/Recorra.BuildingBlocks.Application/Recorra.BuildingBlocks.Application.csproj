@@ -9,6 +9,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Recorra.BuildingBlocks.Domain\Recorra.BuildingBlocks.Domain.csproj" />
+		<ProjectReference Include="..\Recorra.Contracts\Recorra.Contracts.csproj" />
 	</ItemGroup>
 
 </Project>

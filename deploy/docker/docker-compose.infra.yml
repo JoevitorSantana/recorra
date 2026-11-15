@@ -88,6 +88,17 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        
+  kafka-init:
+    image: apache/kafka:3.9.0
+    container_name: recorra-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./kafka/create-topics.sh:/create-topics.sh:ro
+    entrypoint: ["/bin/bash", "/create-topics.sh"]
+    restart: "no"
 
 volumes:
   postgres-data:

@@ -24,7 +24,7 @@ public class UnitOfWorkTests(PostgresFixture fixture) : DatabaseTestBase(fixture
             TestData.NewCustomer(Tenant, document: SameDocument), CancellationToken.None);
 
         var exception = await Should.ThrowAsync<UniqueConstraintViolationException>(
-            () => new UnitOfWork(dbContext).CommitAsync(CancellationToken.None));
+            () => new UnitOfWork(dbContext, Mapper).CommitAsync(CancellationToken.None));
 
         exception.ConstraintName.ShouldBe(CustomerConfiguration.UniqueDocumentIndex);
     }
@@ -39,7 +39,7 @@ public class UnitOfWorkTests(PostgresFixture fixture) : DatabaseTestBase(fixture
         await new CustomerRepository(dbContext).AddAsync(
             TestData.NewCustomer(TenantId.New(), document: SameDocument), CancellationToken.None);
 
-        await Should.NotThrowAsync(() => new UnitOfWork(dbContext).CommitAsync(CancellationToken.None));
+        await Should.NotThrowAsync(() => new UnitOfWork(dbContext, Mapper).CommitAsync(CancellationToken.None));
     }
 
     [Fact(DisplayName = nameof(ConcurrentUpdates_ShouldDetectLostUpdate))]
@@ -59,13 +59,13 @@ public class UnitOfWorkTests(PostgresFixture fixture) : DatabaseTestBase(fixture
 
         // A primeira cancela e grava.
         first!.Cancel("Cliente pediu", TestData.Now);
-        await new UnitOfWork(firstContext).CommitAsync(CancellationToken.None);
+        await new UnitOfWork(firstContext, Mapper).CommitAsync(CancellationToken.None);
 
         // A segunda, com a versão antiga em mãos, tenta marcar como inadimplente.
         second!.MarkPastDue(0, TestData.Now);
 
         await Should.ThrowAsync<ConcurrencyConflictException>(
-            () => new UnitOfWork(secondContext).CommitAsync(CancellationToken.None));
+            () => new UnitOfWork(secondContext, Mapper).CommitAsync(CancellationToken.None));
 
         // E o cancelamento sobreviveu.
         await using var readContext = NewDbContext();

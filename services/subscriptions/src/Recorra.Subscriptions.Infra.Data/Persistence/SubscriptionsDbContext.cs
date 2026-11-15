@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Recorra.BuildingBlocks.Domain.SharedKernel;
+using Recorra.BuildingBlocks.Infrastructure;
 using Recorra.Subscriptions.Domain.Customers;
 using Recorra.Subscriptions.Domain.Plans;
 using Recorra.Subscriptions.Domain.Subscriptions;
@@ -26,6 +27,7 @@ public sealed class SubscriptionsDbContext(DbContextOptions<SubscriptionsDbConte
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SubscriptionsDbContext).Assembly);
+        modelBuilder.ApplyMessagingTables();
     }
 
     /// <summary>

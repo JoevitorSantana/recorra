@@ -5,5 +5,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Recorra.BuildingBlocks.Application\Recorra.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\src\Recorra.BuildingBlocks.Domain\Recorra.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Recorra.BuildingBlocks.Messaging\Recorra.BuildingBlocks.Messaging.csproj" />
   </ItemGroup>
 </Project>

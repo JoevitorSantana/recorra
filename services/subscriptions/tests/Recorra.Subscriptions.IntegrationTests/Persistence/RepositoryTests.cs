@@ -19,7 +19,7 @@ public class RepositoryTests(PostgresFixture fixture) : DatabaseTestBase(fixture
         await using (var writeContext = NewDbContext())
         {
             await new PlanRepository(writeContext).AddAsync(plan, CancellationToken.None);
-            await new UnitOfWork(writeContext).CommitAsync(CancellationToken.None);
+            await new UnitOfWork(writeContext, Mapper).CommitAsync(CancellationToken.None);
         }
 
         await using var readContext = NewDbContext();
@@ -61,7 +61,7 @@ public class RepositoryTests(PostgresFixture fixture) : DatabaseTestBase(fixture
         {
             var loaded = await new PlanRepository(dbContext).GetByIdAsync(Tenant, plan.Id, CancellationToken.None);
             loaded!.Deactivate(TestData.Now);
-            await new UnitOfWork(dbContext).CommitAsync(CancellationToken.None);   // sem "Update" explícito
+            await new UnitOfWork(dbContext, Mapper).CommitAsync(CancellationToken.None);   // sem "Update" explícito
         }
 
         await using var readContext = NewDbContext();

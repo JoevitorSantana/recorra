@@ -1,17 +1,21 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Recorra.BuildingBlocks.Application.Abstractions;
+using Recorra.BuildingBlocks.Application.IntegrationEvents;
+using Recorra.BuildingBlocks.Infrastructure.Outbox;
 
 namespace Recorra.Subscriptions.Infra.Data.Persistence;
 
-internal sealed class UnitOfWork(SubscriptionsDbContext dbContext) : IUnitOfWork
+internal sealed class UnitOfWork(SubscriptionsDbContext dbContext, IIntegrationEventMapper integrationEventMapper)
+    : IUnitOfWork
 {
     public async Task CommitAsync(CancellationToken cancellationToken)
     {
+        // Transactional Outbox: os eventos viram linhas na MESMA transação do SaveChanges.
+        var aggregates = dbContext.StageDomainEventsInOutbox(integrationEventMapper);
+
         try
         {
-            // Na Parte 5, os eventos de domínio serão gravados no Outbox AQUI,
-            // na mesma transação deste SaveChanges.
             await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException exception)
@@ -24,5 +28,9 @@ internal sealed class UnitOfWork(SubscriptionsDbContext dbContext) : IUnitOfWork
         {
             throw new UniqueConstraintViolationException(postgres.ConstraintName, exception);
         }
+
+        // Só depois do commit: se a gravação falhasse, os eventos não poderiam ter "acontecido".
+        foreach (var aggregate in aggregates)
+            aggregate.ClearDomainEvents();
     }
 }

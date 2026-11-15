@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Recorra.BuildingBlocks.Application\Recorra.BuildingBlocks.Application.csproj" />
+		<ProjectReference Include="..\Recorra.BuildingBlocks.Messaging\Recorra.BuildingBlocks.Messaging.csproj" />
+	</ItemGroup>
+
+</Project>
