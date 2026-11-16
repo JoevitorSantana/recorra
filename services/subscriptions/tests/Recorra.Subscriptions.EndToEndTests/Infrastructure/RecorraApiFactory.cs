@@ -38,6 +38,7 @@ public sealed class RecorraApiFactory : WebApplicationFactory<Program>, IAsyncLi
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:SubscriptionsDb", _postgres.GetConnectionString());
+        builder.UseSetting("Messaging:Enabled", "false");
     }
 
     /// <summary>Um HttpClient já identificado como um tenant novo (isolamento por teste).</summary>

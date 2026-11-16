@@ -1,11 +1,13 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Recorra.BuildingBlocks.Messaging;
 using Recorra.Subscriptions.Api.ErrorHandling;
 using Recorra.Subscriptions.Api.Idempotency;
 using Recorra.Subscriptions.Api.Tenancy;
 using Recorra.Subscriptions.Application;
 using Recorra.Subscriptions.Infra.Data;
 using Recorra.Subscriptions.Infra.Data.Persistence;
+using Recorra.Subscriptions.Infra.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +18,12 @@ var connectionString = builder.Configuration.GetConnectionString("SubscriptionsD
 
 builder.Services.AddSubscriptionsApplication();
 builder.Services.AddSubscriptionsInfrastructure(connectionString);
+// Mensageria pode ser desligada (testes E2E da Parte 4 não têm Kafka).
+if (builder.Configuration.GetValue("Messaging:Enabled", defaultValue: true))
+{
+    builder.Services.AddSubscriptionsMessaging(kafka =>
+        builder.Configuration.GetSection(KafkaOptions.SectionName).Bind(kafka));
+}
 builder.Services.AddTenancy();
 
 // ---------- HTTP ----------
