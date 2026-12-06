@@ -26,7 +26,9 @@ public sealed class MessagingTests(PostgresFixture fixture) : DatabaseTestBase(f
 {
     private const string Consumer = "tests.billing-invoices";
     private readonly PostgresFixture _fixture = fixture;
-    private readonly KafkaContainer _kafka = new KafkaBuilder().Build();
+    private readonly KafkaContainer _kafka = new KafkaBuilder()
+        .WithImage("confluentinc/cp-kafka:7.8.0")   // multi-arquitetura: roda em x64 e ARM (OCI Ampere)
+        .Build();
 
     public Task InitializeAsync() => _kafka.StartAsync();
 
