@@ -1,7 +1,7 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using Recorra.BuildingBlocks.Domain.SharedKernel;
-using Recorra.Subscriptions.Api.Tenancy;
+using Recorra.BuildingBlocks.Api.Tenancy;
 using Recorra.Subscriptions.Infra.Data.Idempotency;
 
 namespace Recorra.Subscriptions.Api.Idempotency;

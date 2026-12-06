@@ -24,4 +24,8 @@ create_topic billing.invoice.v1 6
 create_topic subscriptions.billing-invoices.retry 6
 create_topic subscriptions.billing-invoices.dlq 1 retention.ms=1209600000   # 14 dias
 
+# Retentativa e DLQ do consumidor de assinaturas do Billing
+create_topic billing.subscription-events.retry 6
+create_topic billing.subscription-events.dlq 1 retention.ms=1209600000   # 14 dias
+
 $TOPICS --bootstrap-server "$BOOTSTRAP" --list

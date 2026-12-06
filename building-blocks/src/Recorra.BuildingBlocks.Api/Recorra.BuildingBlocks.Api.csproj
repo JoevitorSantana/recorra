@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+    	<!-- Biblioteca de classes que usa tipos do ASP.NET Core (ControllerBase, HttpContext...). -->
+    	<FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+	<ItemGroup>
+    <ProjectReference Include="..\Recorra.BuildingBlocks.Application\Recorra.BuildingBlocks.Application.csproj" />
+  </ItemGroup>
+</Project>

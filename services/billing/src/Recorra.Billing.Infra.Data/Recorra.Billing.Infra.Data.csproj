@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+		<PackageReference Include="EFCore.NamingConventions" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Recorra.Billing.IntegrationTests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Recorra.Billing.Application\Recorra.Billing.Application.csproj" />
+		<ProjectReference Include="..\..\..\..\building-blocks\src\Recorra.BuildingBlocks.Infrastructure\Recorra.BuildingBlocks.Infrastructure.csproj" />
+	</ItemGroup>
+
+</Project>

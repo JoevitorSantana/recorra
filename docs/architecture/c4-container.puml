@@ -1,0 +1,53 @@
+@startuml c4-container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+title Recorra - C4 Nivel 2 (Containers)
+
+Person(lojista, "Lojista / sistemas do lojista")
+System_Ext(psp, "PSP / banco", "Em dev e testes de carga, substituido pelo PSP Simulator")
+System_Ext(mensagens, "Provedor e-mail/SMS")
+
+System_Boundary(recorra, "Recorra") {
+  Container(gateway, "API Gateway", "YARP / .NET", "Roteamento, JWT, rate limit por tenant, correlation id")
+  Container(keycloak, "Identity Provider", "Keycloak", "OAuth2 / OIDC")
+
+  Container(accounts, "Accounts", ".NET 9", "Tenants, usuarios, API keys, endpoints de webhook")
+  ContainerDb(accountsDb, "accounts", "PostgreSQL schema", "+ outbox")
+
+  Container(subscriptions, "Subscriptions", ".NET 9 (implementado)", "Planos, clientes, ciclo de vida da assinatura")
+  ContainerDb(subscriptionsDb, "subscriptions", "PostgreSQL schema", "+ outbox, inbox, idempotency_keys")
+
+  Container(billing, "Billing", ".NET 9", "Agenda de ciclos, faturas, dunning")
+  ContainerDb(billingDb, "billing", "PostgreSQL schema", "+ outbox, inbox")
+
+  Container(payments, "Payments", ".NET 9", "Cobranca Pix, webhook do PSP, conciliacao")
+  ContainerDb(paymentsDb, "payments", "PostgreSQL schema", "+ outbox, inbox")
+
+  Container(pspSim, "PSP Simulator", ".NET 9", "Finge ser o banco: latencia, falhas, webhooks duplicados")
+  ContainerQueue(kafka, "Kafka", "KRaft", "Eventos de integracao; chave = id da entidade; retry + DLQ")
+  Container(webhooks, "Webhooks Dispatcher", ".NET 9 Worker", "Entrega HMAC, retry exponencial, DLQ")
+  Container(notifications, "Notifications", ".NET 9 Worker", "E-mail e SMS ao cliente final")
+}
+
+Rel(lojista, gateway, "HTTPS", "JSON + Idempotency-Key")
+Rel(gateway, keycloak, "Valida tokens", "OIDC")
+Rel(gateway, accounts, "HTTP")
+Rel(gateway, subscriptions, "HTTP")
+Rel(gateway, billing, "HTTP")
+
+Rel(accounts, accountsDb, "EF Core")
+Rel(subscriptions, subscriptionsDb, "EF Core")
+Rel(billing, billingDb, "EF Core")
+Rel(payments, paymentsDb, "EF Core")
+
+Rel(accounts, kafka, "Publica (outbox)")
+Rel(subscriptions, kafka, "Publica (outbox) / consome (inbox)")
+Rel(billing, kafka, "Publica / consome")
+Rel(payments, kafka, "Publica / consome")
+Rel(kafka, webhooks, "Consome")
+Rel(kafka, notifications, "Consome")
+
+Rel(payments, pspSim, "Cria cobranca", "HTTP")
+Rel(pspSim, payments, "Webhook de pagamento", "HTTP")
+Rel(webhooks, lojista, "Webhook", "HTTPS + HMAC")
+Rel(notifications, mensagens, "Envia", "HTTPS")
+@enduml

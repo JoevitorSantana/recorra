@@ -1,0 +1,16 @@
+@startuml state-subscription
+title Maquina de estados da assinatura
+[*] --> Trialing : Create (plano com trial)
+[*] --> Active : Create (plano sem trial)
+Trialing --> Active : EndTrial / RegisterPayment
+Active --> PastDue : MarkPastDue
+PastDue --> Active : RegisterPayment (reativa)
+PastDue --> Suspended : Suspend
+Suspended --> Active : RegisterPayment (reativa)
+Trialing --> Canceled : Cancel
+Active --> Canceled : Cancel
+PastDue --> Canceled : Cancel
+Suspended --> Canceled : Cancel
+Canceled --> [*]
+note right of Canceled : pagamento depois do cancelamento\ngera PaymentReceivedAfterCancellation
+@enduml

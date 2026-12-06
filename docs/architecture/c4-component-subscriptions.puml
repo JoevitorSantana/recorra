@@ -1,0 +1,49 @@
+@startuml c4-component-subscriptions
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+title Subscriptions - C4 Nivel 3 (Componentes, Clean Architecture)
+
+Container(gateway, "API Gateway", "YARP")
+ContainerDb(db, "subscriptions", "PostgreSQL")
+ContainerQueue(kafka, "Kafka", "KRaft")
+
+Container_Boundary(api, "Subscriptions.Api") {
+  Component(controllers, "Controllers", "ASP.NET Core", "Plans, Customers, Subscriptions; ProblemDetails (RFC 9457)")
+  Component(idem, "Idempotency filter", "Endpoint filter", "Idempotency-Key estilo Stripe: replay, 409, 422")
+  Component(health, "Health checks", "live / ready", "ready verifica banco e Kafka")
+}
+
+Container_Boundary(app, "Subscriptions.Application") {
+  Component(mediator, "Mediator", "Proprio", "ISender.Send -> pipeline -> handler")
+  Component(behaviors, "Pipeline behaviors", "", "Logging -> DomainException -> Validation -> PersistenceConflict -> UnitOfWork")
+  Component(handlers, "Command / Query handlers", "CQRS", "Commands usam repositorios; queries projetam com AsNoTracking")
+  Component(validators, "Validators", "FluentValidation", "")
+}
+
+Container_Boundary(domain, "Subscriptions.Domain") {
+  Component(aggregates, "Agregados", "DDD", "Plan, Customer, Subscription (maquina de estados)")
+  Component(vos, "Value objects", "DDD", "Money, Document (CPF/CNPJ), Email, BillingPeriod")
+  Component(repoIf, "Interfaces de repositorio", "", "IPlanRepository, ISubscriptionRepository...")
+}
+
+Container_Boundary(infra, "Subscriptions.Infrastructure") {
+  Component(dbctx, "DbContext + repositorios", "EF Core 9 / Npgsql", "snake_case, xmin, converters")
+  Component(outbox, "Outbox relay", "BackgroundService", "FOR UPDATE SKIP LOCKED + producer idempotente")
+  Component(consumer, "Consumers + Inbox", "BackgroundService", "Inbox na mesma transacao; retry topic + DLQ")
+}
+
+Rel(gateway, controllers, "HTTP")
+Rel(controllers, idem, "Passa por")
+Rel(controllers, mediator, "Send(command)")
+Rel(mediator, behaviors, "Executa")
+Rel(behaviors, handlers, "Chama")
+Rel(behaviors, validators, "Usa")
+Rel(handlers, aggregates, "Invoca regras")
+Rel(handlers, repoIf, "Usa")
+Rel(aggregates, vos, "Compoe")
+Rel(dbctx, repoIf, "Implementa")
+Rel(dbctx, db, "SQL")
+Rel(outbox, db, "Le outbox")
+Rel(outbox, kafka, "Publica")
+Rel(kafka, consumer, "Entrega")
+Rel(consumer, mediator, "Send(command)")
+@enduml

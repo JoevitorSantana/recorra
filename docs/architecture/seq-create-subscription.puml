@@ -1,0 +1,42 @@
+@startuml seq-create-subscription
+title Criar assinatura - Idempotency-Key + Outbox
+autonumber
+actor "Lojista" as L
+participant "API Gateway" as G
+participant "Subscriptions.Api\n(Idempotency filter)" as API
+participant "Mediator +\npipeline" as M
+participant "Subscription\n(agregado)" as AGG
+database "PostgreSQL\n(subscriptions)" as DB
+participant "Outbox relay" as R
+queue "Kafka" as K
+
+L -> G : POST /subscriptions\nIdempotency-Key: abc
+G -> API : encaminha (JWT validado, tenant)
+API -> DB : INSERT idempotency_keys ON CONFLICT DO NOTHING
+alt chave ja concluida
+  DB --> API : existe (completed)
+  API --> L : resposta original (replay)
+else chave em andamento
+  API --> L : 409 Conflict
+else chave nova
+  API -> M : Send(CreateSubscriptionCommand)
+  M -> M : Logging / Validation
+  M -> DB : carrega Plan e Customer
+  M -> AGG : Subscription.Create(...)
+  AGG -> AGG : Raise(SubscriptionCreated)
+  group mesma transacao (UnitOfWork)
+    M -> DB : INSERT subscriptions
+    M -> DB : INSERT outbox_messages
+    M -> DB : UPDATE idempotency_keys (resposta)
+  end
+  API --> L : 201 Created
+end
+
+== assincrono ==
+loop a cada intervalo
+  R -> DB : SELECT ... FOR UPDATE SKIP LOCKED
+  R -> K : produce SubscriptionCreated (key = subscription_id)
+  K --> R : ack (producer idempotente)
+  R -> DB : UPDATE processed_at
+end
+@enduml

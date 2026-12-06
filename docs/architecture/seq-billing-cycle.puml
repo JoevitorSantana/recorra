@@ -1,0 +1,34 @@
+@startuml seq-billing-cycle
+title Ciclo de cobranca - da fatura ao webhook do lojista
+autonumber
+participant "Subscriptions" as S
+participant "Billing" as B
+queue "Kafka" as K
+participant "Payments" as P
+participant "PSP" as Q
+participant "Webhooks\nDispatcher" as W
+participant "Notifications" as N
+actor "Sistema do lojista" as L
+
+B -> B : agenda vence: cria Invoice + outbox
+B -> K : InvoiceCreated
+K -> P : InvoiceCreated (inbox)
+K -> N : InvoiceCreated (e-mail ao cliente)
+P -> Q : cria cobranca Pix (txid idempotente)
+Q --> P : 202 aceito
+note over Q, P : o webhook pode chegar duplicado,\natrasado ou antes do 202
+Q -> P : webhook: pago
+P -> P : dedupe pelo id do evento do PSP
+P -> K : PaymentSucceeded
+K -> B : PaymentSucceeded (inbox)
+B -> B : Invoice -> Paid
+B -> K : InvoicePaid
+K -> S : InvoicePaid (inbox)
+S -> S : RegisterPayment(periodo)\nignora periodo ja pago
+K -> W : InvoicePaid
+W -> L : POST webhook (HMAC + timestamp)
+alt lojista fora do ar
+  W -> W : retry exponencial; apos limite -> DLQ
+end
+K -> N : InvoicePaid (recibo)
+@enduml

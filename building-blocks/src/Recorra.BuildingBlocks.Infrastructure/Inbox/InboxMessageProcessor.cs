@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Recorra.BuildingBlocks.Application.IntegrationEvents;
+using Recorra.BuildingBlocks.Application.Results;
 using Recorra.BuildingBlocks.Messaging;
 using Recorra.BuildingBlocks.Messaging.Consuming;
 using Recorra.BuildingBlocks.Messaging.Serialization;
@@ -18,8 +19,6 @@ public sealed class InboxMessageProcessor<TDbContext>(
     ILogger<InboxMessageProcessor<TDbContext>> logger) : IMessageProcessor
     where TDbContext : DbContext
 {
-    /// <summary>Código do PersistenceConflictBehavior (Parte 3): conflito de concorrência é transitório.</summary>
-    private const string ConcurrencyConflictCode = "concurrency_conflict";
 
     public async Task<ProcessingResult> ProcessAsync(
         Message<string, byte[]> message, string consumerName, CancellationToken cancellationToken)
@@ -74,8 +73,9 @@ public sealed class InboxMessageProcessor<TDbContext>(
 
             if (result.IsFailure)
             {
-                // Sem commit: a linha do inbox também é desfeita, e o evento poderá ser reprocessado (da DLQ, por exemplo).
-                return result.Error.Code == ConcurrencyConflictCode
+                // Conflito = "o estado atual não permite agora": vale tentar de novo mais tarde.
+                // O resto (validação, não encontrado, regra de negócio) nunca vai mudar sozinho.
+                return result.Error.Type == ErrorType.Conflict
                     ? ProcessingResult.Retryable(result.Error.Message)
                     : ProcessingResult.Permanent($"{result.Error.Code}: {result.Error.Message}");
             }

@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Recorra.BuildingBlocks.Application.Messaging;
 using Recorra.Subscriptions.Api.Contracts;
-using Recorra.Subscriptions.Api.Tenancy;
+using Recorra.BuildingBlocks.Api.Controllers;
+using Recorra.BuildingBlocks.Api.Tenancy;
 using Recorra.Subscriptions.Application.Plans;
 using Recorra.Subscriptions.Application.Plans.CreatePlan;
 using Recorra.Subscriptions.Application.Plans.DeactivatePlan;

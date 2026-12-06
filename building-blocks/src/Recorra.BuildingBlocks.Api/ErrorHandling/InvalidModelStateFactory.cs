@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace Recorra.Subscriptions.Api.ErrorHandling;
+namespace Recorra.BuildingBlocks.Api;
 
 internal static class InvalidModelStateFactory
 {

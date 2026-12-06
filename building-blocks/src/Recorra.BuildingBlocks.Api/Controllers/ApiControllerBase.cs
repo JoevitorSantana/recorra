@@ -1,9 +1,10 @@
 ﻿using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Recorra.BuildingBlocks.Application.Results;
 
-namespace Recorra.Subscriptions.Api.Controllers;
+namespace Recorra.BuildingBlocks.Api.Controllers;
 
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
@@ -45,7 +46,6 @@ public abstract class ApiControllerBase : ControllerBase
             var modelState = new ModelStateDictionary();
             foreach (var (field, messages) in error.ValidationErrors)
             {
-                // "Name" (FluentValidation) → "name" (como o campo aparece no JSON)
                 var jsonField = JsonNamingPolicy.CamelCase.ConvertName(field);
                 foreach (var message in messages)
                     modelState.AddModelError(jsonField, message);

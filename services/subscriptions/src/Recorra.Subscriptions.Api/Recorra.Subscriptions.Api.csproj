@@ -9,6 +9,7 @@
 		<ProjectReference Include="..\Recorra.Subscriptions.Application\Recorra.Subscriptions.Application.csproj" />
 		<ProjectReference Include="..\Recorra.Subscriptions.Infra.Data\Recorra.Subscriptions.Infra.Data.csproj" />
 		<ProjectReference Include="..\Recorra.Subscriptions.Infra.Messaging\Recorra.Subscriptions.Infra.Messaging.csproj" />
+		<ProjectReference Include="..\..\..\..\building-blocks\src\Recorra.BuildingBlocks.Api\Recorra.BuildingBlocks.Api.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

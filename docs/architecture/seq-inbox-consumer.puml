@@ -1,0 +1,32 @@
+@startuml seq-inbox-consumer
+title Consumidor com Inbox, retry e DLQ
+autonumber
+queue "Kafka\n(topico principal)" as K
+participant "Consumer" as C
+database "PostgreSQL" as DB
+queue "Topico de retry" as RT
+queue "DLQ" as DLQ
+
+K -> C : mensagem (offset nao confirmado)
+C -> DB : BEGIN
+C -> DB : INSERT inbox(message_id, consumer)
+alt ja existe (duplicata)
+  C -> DB : ROLLBACK
+  C -> K : commit offset
+else nova
+  C -> C : Send(command) -> agregado
+  alt sucesso
+    C -> DB : COMMIT (estado + inbox + outbox)
+    C -> K : commit offset
+  else erro transitorio
+    C -> DB : ROLLBACK
+    C -> RT : republica (tentativa + 1)
+    C -> K : commit offset
+  else erro permanente ou tentativas esgotadas
+    C -> DB : ROLLBACK
+    C -> DLQ : publica com motivo
+    C -> K : commit offset
+  end
+end
+note right of C : se o processo cair antes do commit do offset,\na mensagem volta e o Inbox a descarta
+@enduml

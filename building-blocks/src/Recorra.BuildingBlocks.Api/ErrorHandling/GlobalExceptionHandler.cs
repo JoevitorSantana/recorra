@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
-namespace Recorra.Subscriptions.Api.ErrorHandling;
+namespace Recorra.BuildingBlocks.Api.ErrorHandling;
 
 /// <summary>
-/// Última linha de defesa: bug, banco fora do ar, timeout. Loga tudo e devolve
-/// um 500 genérico. Nenhum detalhe interno (mensagem, stack trace) vai para o cliente.
+/// Última linha de defesa: loga tudo e devolve um 500 genérico, sem detalhes internos.
 /// </summary>
-internal sealed class GlobalExceptionHandler(
+public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
@@ -17,7 +18,8 @@ internal sealed class GlobalExceptionHandler(
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        // O cliente fechou a conexão: não é erro nosso, e não há a quem responder.
+        ArgumentNullException.ThrowIfNull(httpContext);
+
         if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
         {
             logger.LogInformation("Requisição cancelada pelo cliente: {Method} {Path}",

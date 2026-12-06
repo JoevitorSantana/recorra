@@ -2,7 +2,8 @@
 using Recorra.BuildingBlocks.Application.Messaging;
 using Recorra.BuildingBlocks.Application.Pagination;
 using Recorra.Subscriptions.Api.Contracts;
-using Recorra.Subscriptions.Api.Tenancy;
+using Recorra.BuildingBlocks.Api.Controllers;
+using Recorra.BuildingBlocks.Api.Tenancy;
 using Recorra.Subscriptions.Application.Subscriptions;
 using Recorra.Subscriptions.Application.Subscriptions.CancelSubscription;
 using Recorra.Subscriptions.Application.Subscriptions.CreateSubscription;

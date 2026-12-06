@@ -1,9 +1,8 @@
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Recorra.BuildingBlocks.Messaging;
-using Recorra.Subscriptions.Api.ErrorHandling;
+using Recorra.BuildingBlocks.Api;
+using Recorra.BuildingBlocks.Api.Tenancy;
 using Recorra.Subscriptions.Api.Idempotency;
-using Recorra.Subscriptions.Api.Tenancy;
 using Recorra.Subscriptions.Application;
 using Recorra.Subscriptions.Infra.Data;
 using Recorra.Subscriptions.Infra.Data.Persistence;
@@ -24,24 +23,7 @@ if (builder.Configuration.GetValue("Messaging:Enabled", defaultValue: true))
     builder.Services.AddSubscriptionsMessaging(kafka =>
         builder.Configuration.GetSection(KafkaOptions.SectionName).Bind(kafka));
 }
-builder.Services.AddTenancy();
-
-// ---------- HTTP ----------
-
-builder.Services
-    .AddControllers(options =>
-    {
-        // A validação de campos obrigatórios é do FluentValidation (com mensagens e 'code' nossos),
-        // não do atributo [Required] implícito que o MVC criaria para cada string não anulável.
-        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
-    })
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
-    .ConfigureApiBehaviorOptions(options =>
-        options.InvalidModelStateResponseFactory = InvalidModelStateFactory.Create);
-
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddRecorraApi();
 builder.Services.AddOpenApi();
 
 builder.Services.AddHealthChecks()

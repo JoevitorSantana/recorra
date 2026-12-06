@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Recorra.Subscriptions.Api.Tenancy;
+using Recorra.BuildingBlocks.Api.Tenancy;
 using Recorra.Subscriptions.Infra.Data.Persistence;
 using Testcontainers.PostgreSql;
 

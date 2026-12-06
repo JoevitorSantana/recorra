@@ -1,0 +1,20 @@
+@startuml c4-context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_LEFT_RIGHT()
+title Recorra - C4 Nivel 1 (Contexto)
+
+Person(lojista, "Lojista", "Configura planos, clientes e assinaturas pelo painel ou pela API")
+Person(cliente, "Cliente final", "Paga a mensalidade; autoriza o Pix Automatico no app do banco")
+System(recorra, "Recorra", "Billing recorrente multi-tenant com Pix Automatico")
+System_Ext(sistemaLojista, "Sistema do lojista", "ERP, checkout, CRM; recebe webhooks")
+System_Ext(psp, "PSP / banco", "Liquida cobrancas Pix Automatico")
+System_Ext(mensagens, "Provedor e-mail/SMS", "Entrega notificacoes")
+
+Rel(lojista, recorra, "Usa", "HTTPS / API REST")
+Rel(recorra, sistemaLojista, "Envia eventos", "Webhook HTTPS + HMAC")
+Rel(recorra, psp, "Cria cobrancas", "HTTPS")
+Rel(psp, recorra, "Confirma pagamentos", "Webhook HTTPS")
+Rel(recorra, mensagens, "Envia notificacoes", "HTTPS")
+Rel(mensagens, cliente, "E-mail / SMS")
+Rel(cliente, psp, "Autoriza e paga", "App do banco")
+@enduml

@@ -43,4 +43,9 @@
   	<PackageVersion Include="Microsoft.Extensions.Options" Version="9.0.4" />
   	<PackageVersion Include="Testcontainers.Kafka" Version="4.1.0" />
   </ItemGroup>
+  <ItemGroup Label="Billing">
+  	<PackageVersion Include="Microsoft.Extensions.Hosting" Version="9.0.4" />
+  	<PackageVersion Include="StackExchange.Redis" Version="2.8.16" />
+  	<PackageVersion Include="Testcontainers.Redis" Version="4.1.0" />
+  </ItemGroup>
 </Project>
