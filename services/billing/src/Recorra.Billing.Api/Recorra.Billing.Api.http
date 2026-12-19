@@ -1,6 +1,22 @@
-@Recorra.Billing.Api_HostAddress = http://localhost:5284
+@baseUrl = http://localhost:5040
+@tenant = 0192f8a0-0000-7000-8000-000000000001
+@subscriptionId = <id da assinatura criada no Subscriptions>
+@invoiceId = <id da fatura>
 
-GET {{Recorra.Billing.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Faturas da assinatura
+GET {{baseUrl}}/v1/invoices?subscriptionId={{subscriptionId}}
+X-Tenant-Id: {{tenant}}
 
-###
+### Baixa manual (rode duas vezes: a segunda não muda nada)
+POST {{baseUrl}}/v1/invoices/{{invoiceId}}/payments
+X-Tenant-Id: {{tenant}}
+Content-Type: application/json
+
+{ "paymentReference": "E2E-MANUAL-0001" }
+
+### Pagamento em duplicidade (outra referência): gera InvoiceRefundRequiredV1
+POST {{baseUrl}}/v1/invoices/{{invoiceId}}/payments
+X-Tenant-Id: {{tenant}}
+Content-Type: application/json
+
+{ "paymentReference": "E2E-MANUAL-0002" }
