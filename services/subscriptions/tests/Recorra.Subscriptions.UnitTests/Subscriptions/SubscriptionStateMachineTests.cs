@@ -27,7 +27,7 @@ public class SubscriptionStateMachineTests
     {
         { SubscriptionStatus.Trialing,  Operation.EndTrial,        SubscriptionStatus.Active },
         { SubscriptionStatus.Trialing,  Operation.RegisterPayment, SubscriptionStatus.Active },
-        { SubscriptionStatus.Trialing,  Operation.MarkPastDue,     null },
+        { SubscriptionStatus.Trialing,  Operation.MarkPastDue,     SubscriptionStatus.PastDue },
         { SubscriptionStatus.Trialing,  Operation.Suspend,         null },
         { SubscriptionStatus.Trialing,  Operation.Cancel,          SubscriptionStatus.Canceled },
 

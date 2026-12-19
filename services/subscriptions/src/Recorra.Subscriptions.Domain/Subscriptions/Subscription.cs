@@ -23,7 +23,7 @@ public sealed class Subscription : AggregateRoot<SubscriptionId>
     /// <summary>Tabela de transições permitidas: a máquina de estados inteira em um só lugar.</summary>
     private static readonly Dictionary<SubscriptionStatus, SubscriptionStatus[]> AllowedTransitions = new()
     {
-        [SubscriptionStatus.Trialing] = [SubscriptionStatus.Active, SubscriptionStatus.Canceled],
+        [SubscriptionStatus.Trialing] = [SubscriptionStatus.Active, SubscriptionStatus.PastDue, SubscriptionStatus.Canceled],
         [SubscriptionStatus.Active] = [SubscriptionStatus.PastDue, SubscriptionStatus.Canceled],
         [SubscriptionStatus.PastDue] = [SubscriptionStatus.Active, SubscriptionStatus.Suspended, SubscriptionStatus.Canceled],
         [SubscriptionStatus.Suspended] = [SubscriptionStatus.Active, SubscriptionStatus.Canceled],
@@ -201,6 +201,24 @@ public sealed class Subscription : AggregateRoot<SubscriptionId>
 
         TransitionTo(SubscriptionStatus.Suspended);
         Raise(new SubscriptionSuspended(Id, now));
+    }
+
+    /// <summary>
+    /// A régua de cobrança desistiu da fatura do período. Tolera eventos fora de ordem:
+    /// ignora períodos já pagos e passa por PastDue se o vencimento ainda não tinha chegado.
+    /// </summary>
+    public void SuspendForNonPayment(int periodIndex, DateTimeOffset now)
+    {
+        EnsureValidPeriodIndex(periodIndex);
+
+        if (periodIndex <= LastPaidPeriodIndex)
+            return;
+
+        if (Status is SubscriptionStatus.Suspended or SubscriptionStatus.Canceled)
+            return;
+
+        MarkPastDue(periodIndex, now);
+        Suspend(now);
     }
 
     public void Cancel(string reason, DateTimeOffset now)

@@ -178,13 +178,17 @@ public class SubscriptionLifecycleTests
         subscription.DomainEvents.ShouldBeEmpty();
     }
 
-    [Fact(DisplayName = nameof(MarkPastDue_WhenTrialing_ShouldThrow))]
+    [Fact(DisplayName = nameof(MarkPastDue_WhenTrialEndsUnpaid_ShouldMoveToPastDue))]
     [Trait("Domain", "Subscription")]
-    public void MarkPastDue_WhenTrialing_ShouldThrow()
+    public void MarkPastDue_WhenTrialEndsUnpaid_ShouldMoveToPastDue()
     {
+        // A primeira fatura vence no fim do trial. Não paga, a assinatura fica inadimplente.
         var subscription = new SubscriptionBuilder().InStatus(SubscriptionStatus.Trialing).Build();
 
-        Should.Throw<InvalidSubscriptionTransitionException>(() => subscription.MarkPastDue(0, TestClock.Now));
+        subscription.MarkPastDue(0, TestClock.Now);
+
+        subscription.Status.ShouldBe(SubscriptionStatus.PastDue);
+        subscription.DomainEvents.Single().ShouldBeOfType<SubscriptionPastDue>();
     }
 
     // ---------- Suspend ----------
@@ -270,5 +274,60 @@ public class SubscriptionLifecycleTests
 
         Should.Throw<DomainException>(() => subscription.Cancel(reason!, TestClock.Now));
         subscription.Status.ShouldBe(SubscriptionStatus.Active);
+    }
+
+    // ---------- SuspendForNonPayment ----------
+
+    [Fact(DisplayName = nameof(SuspendForNonPayment_WhenPastDue_ShouldSuspend))]
+    [Trait("Domain", "Subscription")]
+    public void SuspendForNonPayment_WhenPastDue_ShouldSuspend()
+    {
+        var subscription = new SubscriptionBuilder().InStatus(SubscriptionStatus.PastDue).Build();
+
+        subscription.SuspendForNonPayment(0, TestClock.Now);
+
+        subscription.Status.ShouldBe(SubscriptionStatus.Suspended);
+        subscription.DomainEvents.Single().ShouldBeOfType<SubscriptionSuspended>();
+    }
+
+    [Fact(DisplayName = nameof(SuspendForNonPayment_WhenActive_ShouldPassThroughPastDue))]
+    [Trait("Domain", "Subscription")]
+    public void SuspendForNonPayment_WhenActive_ShouldPassThroughPastDue()
+    {
+        var subscription = new SubscriptionBuilder().Build();
+
+        subscription.SuspendForNonPayment(0, TestClock.Now);
+
+        subscription.Status.ShouldBe(SubscriptionStatus.Suspended);
+        subscription.DomainEvents.Select(e => e.GetType())
+            .ShouldBe(new[] { typeof(SubscriptionPastDue), typeof(SubscriptionSuspended) });
+    }
+
+    [Fact(DisplayName = nameof(SuspendForNonPayment_WhenPeriodAlreadyPaid_ShouldBeNoOp))]
+    [Trait("Domain", "Subscription")]
+    public void SuspendForNonPayment_WhenPeriodAlreadyPaid_ShouldBeNoOp()
+    {
+        var subscription = new SubscriptionBuilder().Build();
+        subscription.RegisterPayment(0, TestClock.Now);
+        subscription.ClearDomainEvents();
+
+        subscription.SuspendForNonPayment(0, TestClock.Now);
+
+        subscription.Status.ShouldBe(SubscriptionStatus.Active);
+        subscription.DomainEvents.ShouldBeEmpty();
+    }
+
+    [Theory(DisplayName = nameof(SuspendForNonPayment_WhenSuspendedOrCanceled_ShouldBeNoOp))]
+    [Trait("Domain", "Subscription")]
+    [InlineData(SubscriptionStatus.Suspended)]
+    [InlineData(SubscriptionStatus.Canceled)]
+    public void SuspendForNonPayment_WhenSuspendedOrCanceled_ShouldBeNoOp(SubscriptionStatus status)
+    {
+        var subscription = new SubscriptionBuilder().InStatus(status).Build();
+
+        subscription.SuspendForNonPayment(1, TestClock.Now);
+
+        subscription.Status.ShouldBe(status);
+        subscription.DomainEvents.ShouldBeEmpty();
     }
 }

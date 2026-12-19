@@ -3,6 +3,7 @@ using Recorra.BuildingBlocks.Application.Messaging;
 using Recorra.BuildingBlocks.Application.Results;
 using Recorra.BuildingBlocks.Domain.SharedKernel;
 using Recorra.Contracts.Billing;
+using Recorra.Subscriptions.Application.Subscriptions.SuspendForNonPayment;
 using Recorra.Subscriptions.Application.Subscriptions.MarkPastDue;
 using Recorra.Subscriptions.Application.Subscriptions.RegisterPayment;
 using Recorra.Subscriptions.Domain.Subscriptions;
@@ -34,6 +35,22 @@ public sealed class InvoiceOverdueV1Handler(ISender sender) : IIntegrationEventH
 
         return sender.Send(
             new MarkSubscriptionPastDueCommand(
+                new TenantId(integrationEvent.TenantId),
+                new SubscriptionId(integrationEvent.SubscriptionId),
+                integrationEvent.PeriodIndex),
+            cancellationToken);
+    }
+}
+
+/// <summary>A régua do Billing desistiu → assinatura suspensa.</summary>
+public sealed class InvoiceUncollectibleV1Handler(ISender sender) : IIntegrationEventHandler<InvoiceUncollectibleV1>
+{
+    public Task<Result> Handle(InvoiceUncollectibleV1 integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+
+        return sender.Send(
+            new SuspendSubscriptionForNonPaymentCommand(
                 new TenantId(integrationEvent.TenantId),
                 new SubscriptionId(integrationEvent.SubscriptionId),
                 integrationEvent.PeriodIndex),
