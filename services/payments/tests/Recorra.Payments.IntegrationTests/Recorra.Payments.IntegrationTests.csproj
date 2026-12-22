@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Recorra.Payments.Worker\Recorra.Payments.Worker.csproj" />
+    <ProjectReference Include="..\..\..\..\tools\psp-simulator\Recorra.PspSimulator\Recorra.PspSimulator.csproj" />
+  </ItemGroup>
+
+</Project>

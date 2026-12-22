@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recorra.Payments.Infra.Data\Recorra.Payments.Infra.Data.csproj" />
+    <ProjectReference Include="..\Recorra.Payments.Infra.Psp\Recorra.Payments.Infra.Psp.csproj" />
+    <ProjectReference Include="..\..\..\..\building-blocks\src\Recorra.BuildingBlocks.Api\Recorra.BuildingBlocks.Api.csproj" />
+  </ItemGroup>
+
+</Project>

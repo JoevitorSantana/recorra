@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Recorra.Payments.UnitTests" />
+    <InternalsVisibleTo Include="Recorra.Payments.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recorra.Payments.Application\Recorra.Payments.Application.csproj" />
+  </ItemGroup>
+
+</Project>

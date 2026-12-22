@@ -28,4 +28,16 @@ create_topic subscriptions.billing-invoices.dlq 1 retention.ms=1209600000   # 14
 create_topic billing.subscription-events.retry 6
 create_topic billing.subscription-events.dlq 1 retention.ms=1209600000   # 14 dias
 
+# Tópicos do Payments
+create_topic payments.charge.v1 6
+create_topic payments.mandate.v1 6
+
+# Consumidor do Payments (eventos de faturas do Billing)
+create_topic payments.billing-invoices.retry 6
+create_topic payments.billing-invoices.dlq 1 retention.ms=1209600000
+
+# Consumidor do Billing (eventos de pagamento do Payments)
+create_topic billing.payment-events.retry 6
+create_topic billing.payment-events.dlq 1 retention.ms=1209600000
+
 $TOPICS --bootstrap-server "$BOOTSTRAP" --list

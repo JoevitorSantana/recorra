@@ -48,4 +48,7 @@
   	<PackageVersion Include="StackExchange.Redis" Version="2.8.16" />
   	<PackageVersion Include="Testcontainers.Redis" Version="4.1.0" />
   </ItemGroup>
+  <ItemGroup Label="Payments">
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="9.4.0" />
+  </ItemGroup>
 </Project>

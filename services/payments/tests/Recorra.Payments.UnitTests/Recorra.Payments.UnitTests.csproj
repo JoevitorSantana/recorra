@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Recorra.Payments.Domain\Recorra.Payments.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Recorra.Payments.Application\Recorra.Payments.Application.csproj" />
+    <ProjectReference Include="..\..\src\Recorra.Payments.Infra.Psp\Recorra.Payments.Infra.Psp.csproj" />
+  </ItemGroup>
+
+</Project>

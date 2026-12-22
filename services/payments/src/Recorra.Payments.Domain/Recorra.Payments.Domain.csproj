@@ -1,0 +1,5 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\building-blocks\src\Recorra.BuildingBlocks.Domain\Recorra.BuildingBlocks.Domain.csproj" />
+  </ItemGroup>
+</Project>

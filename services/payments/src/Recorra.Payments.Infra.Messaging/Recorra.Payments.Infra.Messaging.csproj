@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recorra.Payments.Infra.Data\Recorra.Payments.Infra.Data.csproj" />
+  </ItemGroup>
+
+</Project>
